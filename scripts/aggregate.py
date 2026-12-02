@@ -9,6 +9,7 @@
 import json
 import sys
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 
 from kiwipiepy import Kiwi
@@ -52,12 +53,16 @@ def main(raw_path: str):
         by_month[r["date"][:7]].append(text)
 
     OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("*.json"):
-        old.unlink()
+    this_month = date.today().strftime("%Y-%m")
 
-    index = []
     for month in sorted(by_month, reverse=True):
         texts = by_month[month]
+        if month >= this_month:  # 끝나지 않은 달은 만들지 않는다 (한 번 만든 달은 고정되므로)
+            print(f"{month}: 진행 중인 달이라 건너뜀")
+            continue
+        if (OUT / f"{month}.json").exists():  # 이미 만든 달은 다시 만들지 않는다
+            print(f"{month}: 이미 있음, 유지")
+            continue
         if len(texts) < 5:  # 방문일을 잘못 고른 리뷰 몇 건이 만든 달은 버린다
             continue
         counter = Counter()
@@ -68,9 +73,11 @@ def main(raw_path: str):
             json.dumps({"month": month, "count": len(texts), "words": words}, ensure_ascii=False),
             encoding="utf-8",
         )
-        index.append({"month": month, "count": len(texts)})
         print(f"{month}: {len(texts)}건, 키워드 {len(words)}개, 상위 {[w for w, _ in words[:5]]}")
 
+    index = []
+    for f in sorted(OUT.glob("????-??.json"), reverse=True):
+        index.append({"month": f.stem, "count": json.loads(f.read_text(encoding="utf-8"))["count"]})
     (OUT / "index.json").write_text(json.dumps({"months": index}, ensure_ascii=False), encoding="utf-8")
     print(f"총 {sum(m['count'] for m in index)}건, {len(index)}개월")
 

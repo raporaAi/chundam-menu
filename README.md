@@ -33,5 +33,5 @@ push하면 Vercel이 자동 배포한다.
 `/admin/reviews`에서 네이버 플레이스 방문자 리뷰의 월별 키워드 워드 클라우드를 본다. `/admin/reviews/2026-10`처럼 뒤에 연-월을 붙이면 그 달로 바로 간다. 메뉴판 어디에서도 링크하지 않고 검색엔진 색인도 막아 둔 비공개 주소다. 로그인은 없다.
 
 - `reviews/YYYY-MM.json`: 그 달 리뷰 수와 키워드 빈도(리뷰 1건당 키워드 1회). 리뷰 원문은 저장소에 넣지 않는다.
-- `scripts/aggregate.py`: 수집한 원문 JSON(`[{"date", "text"}]`)을 월별 키워드 파일로 바꾼다. kiwipiepy 형태소 분석기로 명사와 형용사를 뽑는다.
+- `scripts/aggregate.py`: 수집한 원문 JSON(`[{"date", "text"}]`)을 월별 키워드 파일로 바꾼다. kiwipiepy 형태소 분석기로 명사와 형용사를 뽑는다. 이미 있는 달 파일은 다시 만들지 않고 유지하며, 진행 중인 달은 끝난 뒤에 만든다. 다시 만들려면 해당 월 파일을 지우고 돌린다.
 - 수집은 네이버 플레이스 리뷰 API(`api.place.naver.com/graphql`, getVisitorReviews)를 브라우저 세션에서 커서로 페이지네이션한다. 매장 id 2079876696(춘담 마곡본점).
